@@ -16,18 +16,24 @@
 <nav class="navbar navbar-expand navbar-dark bg-dark mb-4">
     <div class="container">
 
-        <a class="navbar-brand" href="{{ route('students.index') }}">
+        <a class="navbar-brand" href="{{ route('home') }}">
             Training Institute
         </a>
 
         <div class="navbar-nav">
-            <a class="nav-link" href="{{ route('students.index') }}">
-                Students
-            </a>
+            @guest
+                <a class="nav-link" href="{{ route('register') }}">Register</a>
+                <a class="nav-link" href="{{ route('login') }}">Login</a>
+            @endguest
 
-            <a class="nav-link" href="{{ route('courses.index') }}">
-                Courses
-            </a>
+            @auth
+                <a class="nav-link" href="{{ route('courses.index') }}">Courses</a>
+                <a class="nav-link" href="{{ route('students.index') }}">Students</a>
+                <form action="{{ route('logout') }}" method="POST" class="d-flex">
+                    @csrf
+                    <button class="nav-link border-0 bg-transparent" type="submit">Log Out</button>
+                </form>
+            @endauth
         </div>
 
     </div>

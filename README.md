@@ -59,3 +59,18 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 # Advancedfullstack
 # Advancedfullstack
 # Advancedfullstack
+
+## Workshop 4: Authentication and Authorization
+
+Run the migrations and seed the administrator account:
+
+```bash
+php artisan migrate
+php artisan db:seed
+```
+
+The local demo administrator is `admin@example.com` with password `Admin@123`.
+Change this seeded password before deploying the application.
+
+Users may register for their own accounts. Courses are visible to their owner
+and administrators; students are shared among all authenticated users.

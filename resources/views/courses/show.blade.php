@@ -14,6 +14,8 @@
         <dt class="col-sm-3">Updated</dt>     <dd class="col-sm-9">{{ $course->updated_at }}</dd>
     </dl>
 
-    <a href="{{ route('courses.edit', $course) }}" class="btn btn-warning">Edit</a>
+    @can('manage-course', $course)
+        <a href="{{ route('courses.edit', $course) }}" class="btn btn-warning">Edit</a>
+    @endcan
     <a href="{{ route('courses.index') }}" class="btn btn-secondary">Back</a>
 @endsection

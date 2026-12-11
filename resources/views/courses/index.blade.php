@@ -30,13 +30,15 @@
                     </td>
                     <td class="text-end">
                         <a href="{{ route('courses.show', $course) }}" class="btn btn-sm btn-info">View</a>
-                        <a href="{{ route('courses.edit', $course) }}" class="btn btn-sm btn-warning">Edit</a>
-                        <form action="{{ route('courses.destroy', $course) }}" method="POST" class="d-inline"
-                              onsubmit="return confirm('Delete this course?');">
-                            @csrf
-                            @method('DELETE')
-                            <button class="btn btn-sm btn-danger">Delete</button>
-                        </form>
+                        @can('manage-course', $course)
+                            <a href="{{ route('courses.edit', $course) }}" class="btn btn-sm btn-warning">Edit</a>
+                            <form action="{{ route('courses.destroy', $course) }}" method="POST" class="d-inline"
+                                  onsubmit="return confirm('Delete this course?');">
+                                @csrf
+                                @method('DELETE')
+                                <button class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        @endcan
                     </td>
                 </tr>
             @empty
