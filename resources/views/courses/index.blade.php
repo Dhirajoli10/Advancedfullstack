@@ -7,6 +7,14 @@
         <a href="{{ route('courses.create') }}" class="btn btn-primary">+ Add Course</a>
     </div>
 
+    <div class="mb-3">
+        <label for="course-search" class="form-label">Search Courses</label>
+        <input type="search" id="course-search" class="form-control"
+               data-search-url="{{ route('courses.search') }}"
+               data-resource-url="{{ url('/courses') }}"
+               placeholder="Search by course name..." maxlength="255">
+    </div>
+
     <div class="table-responsive">
         <table class="table table-striped align-middle">
             <thead>
@@ -15,7 +23,7 @@
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody id="course-results">
             @forelse ($courses as $course)
                 <tr>
                     <td>{{ $course->id }}</td>
@@ -42,11 +50,180 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="text-center text-muted">No courses yet.</td></tr>
+                <tr><td colspan="7" class="text-center text-muted">No courses found.</td></tr>
             @endforelse
             </tbody>
         </table>
     </div>
 
-    {{ $courses->links() }}
+    <div id="course-pagination">
+        {{ $courses->links() }}
+    </div>
 @endsection
+
+@push('scripts')
+    <script>
+        const searchInput = document.querySelector('#course-search');
+        const courseResults = document.querySelector('#course-results');
+        const coursePagination = document.querySelector('#course-pagination');
+        const courseSearchUrl = searchInput.dataset.searchUrl;
+        const courseResourceUrl = searchInput.dataset.resourceUrl;
+        let searchTimeout = null;
+        let courseController = null;
+
+        function createCourseCell(row, value) {
+            const cell = document.createElement('td');
+            cell.textContent = value ?? '';
+            row.append(cell);
+
+            return cell;
+        }
+
+        function buildTableRow(course) {
+            const row = document.createElement('tr');
+            const resourceUrl = `${courseResourceUrl}/${encodeURIComponent(course.id)}`;
+
+            createCourseCell(row, course.id);
+            createCourseCell(row, course.name);
+            createCourseCell(row, `${course.duration} wks`);
+            createCourseCell(row, Number(course.fee).toFixed(2));
+            createCourseCell(row, course.difficulty);
+
+            const statusCell = document.createElement('td');
+            const statusBadge = document.createElement('span');
+            statusBadge.className = `badge ${course.is_active ? 'bg-success' : 'bg-secondary'}`;
+            statusBadge.textContent = course.is_active ? 'Active' : 'Inactive';
+            statusCell.append(statusBadge);
+            row.append(statusCell);
+
+            const actionsCell = document.createElement('td');
+            actionsCell.className = 'text-end';
+            const viewLink = document.createElement('a');
+            viewLink.href = resourceUrl;
+            viewLink.className = 'btn btn-sm btn-info';
+            viewLink.textContent = 'View';
+            actionsCell.append(viewLink);
+
+            const editLink = document.createElement('a');
+            editLink.href = `${resourceUrl}/edit`;
+            editLink.className = 'btn btn-sm btn-warning ms-1';
+            editLink.textContent = 'Edit';
+            actionsCell.append(editLink);
+
+            const deleteForm = document.createElement('form');
+            deleteForm.action = resourceUrl;
+            deleteForm.method = 'POST';
+            deleteForm.className = 'd-inline ms-1';
+            deleteForm.addEventListener('submit', event => {
+                if (!confirm('Delete this course?')) {
+                    event.preventDefault();
+                }
+            });
+
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = '_token';
+            csrfInput.value = document.querySelector('meta[name="csrf-token"]').content;
+
+            const methodInput = document.createElement('input');
+            methodInput.type = 'hidden';
+            methodInput.name = '_method';
+            methodInput.value = 'DELETE';
+
+            const deleteButton = document.createElement('button');
+            deleteButton.type = 'submit';
+            deleteButton.className = 'btn btn-sm btn-danger';
+            deleteButton.textContent = 'Delete';
+
+            deleteForm.append(csrfInput, methodInput, deleteButton);
+            actionsCell.append(deleteForm);
+            row.append(actionsCell);
+
+            return row;
+        }
+
+        function buildCourseMessage(message) {
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 7;
+            cell.className = 'text-center text-muted';
+            cell.textContent = message;
+            row.append(cell);
+
+            return row;
+        }
+
+        async function searchCourses(search) {
+            const term = search.trim();
+
+            if (term === '') {
+                window.location.reload();
+
+                return;
+            }
+
+            if (courseController) {
+                courseController.abort();
+            }
+
+            const controller = new AbortController();
+            courseController = controller;
+            const params = new URLSearchParams();
+            params.set('search', term);
+
+            const query = params.toString();
+            const url = query === '' ? courseSearchUrl : `${courseSearchUrl}?${query}`;
+
+            try {
+                const response = await fetch(url, {
+                    headers: { Accept: 'application/json' },
+                    signal: controller.signal,
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Course search failed with status ${response.status}.`);
+                }
+
+                const courses = await response.json();
+
+                if (!Array.isArray(courses)) {
+                    throw new Error('The course search response was invalid.');
+                }
+
+                const rows = document.createDocumentFragment();
+
+                if (courses.length === 0) {
+                    rows.append(buildCourseMessage('No courses found.'));
+                } else {
+                    courses.forEach(course => rows.append(buildTableRow(course)));
+                }
+
+                courseResults.replaceChildren(rows);
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    return;
+                }
+
+                console.error('Unable to search courses.', error);
+                courseResults.replaceChildren(buildCourseMessage('Unable to search courses. Please try again.'));
+            } finally {
+                if (courseController === controller) {
+                    courseController = null;
+                }
+            }
+        }
+
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+
+            if (courseController) {
+                courseController.abort();
+            }
+
+            const term = searchInput.value.trim();
+            coursePagination.hidden = term !== '';
+
+            searchTimeout = setTimeout(() => searchCourses(term), 300);
+        });
+    </script>
+@endpush

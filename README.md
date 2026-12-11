@@ -74,3 +74,9 @@ Change this seeded password before deploying the application.
 
 Users may register for their own accounts. Courses are visible to their owner
 and administrators; students are shared among all authenticated users.
+
+## Workshop 5: Search and Pagination
+
+Course search uses the authenticated `/courses/search` endpoint and preserves
+course-owner access rules. The Students page loads records from
+`/students/data`, which supports search and server-side pagination.

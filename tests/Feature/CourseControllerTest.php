@@ -112,6 +112,47 @@ class CourseControllerTest extends TestCase
         $this->assertFalse(Gate::forUser($otherUser)->allows('manage-course', $course));
     }
 
+    public function test_course_search_returns_only_matching_courses_owned_by_normal_user(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $this->createCourse($user, 'Laravel Fundamentals');
+        $this->createCourse($user, 'PHP Basics');
+        $this->createCourse($otherUser, 'Laravel Administration');
+
+        $response = $this->actingAs($user)->getJson(route('courses.search', ['search' => 'rave']));
+
+        $response->assertOk()->assertJsonCount(1);
+        $response->assertJsonFragment(['name' => 'Laravel Fundamentals']);
+        $response->assertJsonMissing(['name' => 'Laravel Administration']);
+    }
+
+    public function test_admin_course_search_includes_matching_courses_from_all_users(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $firstOwner = User::factory()->create();
+        $secondOwner = User::factory()->create();
+        $this->createCourse($firstOwner, 'Laravel Fundamentals');
+        $this->createCourse($secondOwner, 'Advanced Laravel');
+
+        $response = $this->actingAs($admin)->getJson(route('courses.search', ['search' => 'Laravel']));
+
+        $response->assertOk()->assertJsonCount(2);
+        $response->assertJsonFragment(['name' => 'Laravel Fundamentals']);
+        $response->assertJsonFragment(['name' => 'Advanced Laravel']);
+    }
+
+    public function test_course_search_returns_empty_array_when_no_course_matches(): void
+    {
+        $user = User::factory()->create();
+        $this->createCourse($user, 'PHP Basics');
+
+        $this->actingAs($user)
+            ->getJson(route('courses.search', ['search' => 'No matching course']))
+            ->assertOk()
+            ->assertExactJson([]);
+    }
+
     private function createCourse(User $owner, string $name): Course
     {
         return $owner->courses()->create($this->courseData($name));
