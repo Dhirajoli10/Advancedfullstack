@@ -2,37 +2,50 @@
 @section('title', 'Students')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Students</h1>
-        <a href="{{ route('students.create') }}" class="btn btn-primary">+ Add Student</a>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Students</h1>
+            <p class="mt-1 text-sm text-gray-600">Browse and manage registered students.</p>
+        </div>
+        <a href="{{ route('students.create') }}"
+           class="rounded-md bg-blue-600 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700">+ Add Student</a>
     </div>
 
-    <div class="mb-3">
-        <label for="student-search" class="form-label">Search Students</label>
-        <input type="search" id="student-search" class="form-control"
+    <div class="mt-6">
+        <label for="student-search" class="mb-2 block text-sm font-medium text-gray-700">Search Students</label>
+        <input type="search" id="student-search"
+               class="w-full max-w-lg rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 focus:outline-none"
                data-data-url="{{ route('students.data') }}"
                data-resource-url="{{ url('/students') }}"
                placeholder="Search students..." maxlength="255">
     </div>
 
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Date of birth</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody id="student-table-body"></tbody>
-        </table>
+    <div class="mt-6 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[700px]">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-600">#</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-600">Name</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-600">Email</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-600">Phone</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-600">Date of birth</th>
+                        <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-gray-600">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="student-table-body" class="divide-y divide-gray-200"></tbody>
+            </table>
+        </div>
     </div>
 
-    <div id="student-pagination" class="d-flex align-items-center gap-3">
-        <button type="button" id="student-previous" class="btn btn-outline-secondary" disabled>
+    <div id="student-pagination" class="mt-4 flex items-center gap-3">
+        <button type="button" id="student-previous"
+                class="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50" disabled>
             Previous
         </button>
-        <span id="student-page">Page 1</span>
-        <button type="button" id="student-next" class="btn btn-outline-secondary" disabled>
+        <span id="student-page" class="text-sm text-gray-600">Page 1</span>
+        <button type="button" id="student-next"
+                class="cursor-pointer rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50" disabled>
             Next
         </button>
     </div>
@@ -51,6 +64,7 @@
 
         function createStudentCell(row, value) {
             const cell = document.createElement('td');
+            cell.className = 'px-4 py-3 text-sm whitespace-nowrap text-gray-700';
             cell.textContent = value ?? '';
             row.append(cell);
 
@@ -61,7 +75,7 @@
             const row = document.createElement('tr');
             const cell = document.createElement('td');
             cell.colSpan = 6;
-            cell.className = 'text-center text-muted';
+            cell.className = 'px-4 py-8 text-center text-sm text-gray-500';
             cell.textContent = message;
             row.append(cell);
 
@@ -79,6 +93,7 @@
 
             data.students.forEach(student => {
                 const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
                 const resourceUrl = `${studentResourceUrl}/${encodeURIComponent(student.id)}`;
 
                 createStudentCell(row, student.id);
@@ -88,24 +103,24 @@
                 createStudentCell(row, student.date_of_birth);
 
                 const actionsCell = document.createElement('td');
-                actionsCell.className = 'text-end';
+                actionsCell.className = 'px-4 py-3 text-right whitespace-nowrap';
 
                 const viewLink = document.createElement('a');
                 viewLink.href = resourceUrl;
-                viewLink.className = 'btn btn-sm btn-info';
+                viewLink.className = 'rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100';
                 viewLink.textContent = 'View';
                 actionsCell.append(viewLink);
 
                 const editLink = document.createElement('a');
                 editLink.href = `${resourceUrl}/edit`;
-                editLink.className = 'btn btn-sm btn-warning ms-1';
+                editLink.className = 'ml-1 rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700';
                 editLink.textContent = 'Edit';
                 actionsCell.append(editLink);
 
                 const deleteForm = document.createElement('form');
                 deleteForm.action = resourceUrl;
                 deleteForm.method = 'POST';
-                deleteForm.className = 'd-inline ms-1';
+                deleteForm.className = 'ml-1 inline';
                 deleteForm.addEventListener('submit', event => {
                     if (!confirm('Delete this student?')) {
                         event.preventDefault();
@@ -124,7 +139,7 @@
 
                 const deleteButton = document.createElement('button');
                 deleteButton.type = 'submit';
-                deleteButton.className = 'btn btn-sm btn-danger';
+                deleteButton.className = 'cursor-pointer rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700';
                 deleteButton.textContent = 'Delete';
 
                 deleteForm.append(csrfInput, methodInput, deleteButton);

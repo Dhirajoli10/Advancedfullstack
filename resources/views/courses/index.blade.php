@@ -2,61 +2,75 @@
 @section('title', 'Courses')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Courses</h1>
-        <a href="{{ route('courses.create') }}" class="btn btn-primary">+ Add Course</a>
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Courses</h1>
+            <p class="mt-1 text-sm text-gray-600">Browse and manage available training courses.</p>
+        </div>
+        <a href="{{ route('courses.create') }}"
+           class="rounded-md bg-blue-600 px-4 py-2.5 text-center text-sm font-medium text-white hover:bg-blue-700">+ Add Course</a>
     </div>
 
-    <div class="mb-3">
-        <label for="course-search" class="form-label">Search Courses</label>
-        <input type="search" id="course-search" class="form-control"
+    <div class="mt-6">
+        <label for="course-search" class="mb-2 block text-sm font-medium text-gray-700">Search Courses</label>
+        <input type="search" id="course-search"
+               class="w-full max-w-lg rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/30 focus:outline-none"
                data-search-url="{{ route('courses.search') }}"
                data-resource-url="{{ url('/courses') }}"
                placeholder="Search by course name..." maxlength="255">
     </div>
 
-    <div class="table-responsive">
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>#</th><th>Name</th><th>Duration</th><th>Fee</th><th>Difficulty</th><th>Status</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody id="course-results">
-            @forelse ($courses as $course)
-                <tr>
-                    <td>{{ $course->id }}</td>
-                    <td>{{ $course->name }}</td>
-                    <td>{{ $course->duration }} wks</td>
-                    <td>{{ number_format($course->fee, 2) }}</td>
-                    <td>{{ $course->difficulty }}</td>
-                    <td>
-                        <span class="badge {{ $course->is_active ? 'bg-success' : 'bg-secondary' }}">
-                            {{ $course->is_active ? 'Active' : 'Inactive' }}
-                        </span>
-                    </td>
-                    <td class="text-end">
-                        <a href="{{ route('courses.show', $course) }}" class="btn btn-sm btn-info">View</a>
-                        @can('manage-course', $course)
-                            <a href="{{ route('courses.edit', $course) }}" class="btn btn-sm btn-warning">Edit</a>
-                            <form action="{{ route('courses.destroy', $course) }}" method="POST" class="d-inline"
-                                  onsubmit="return confirm('Delete this course?');">
-                                @csrf
-                                @method('DELETE')
-                                <button class="btn btn-sm btn-danger">Delete</button>
-                            </form>
-                        @endcan
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="7" class="text-center text-muted">No courses found.</td></tr>
-            @endforelse
-            </tbody>
-        </table>
+    <div class="mt-6 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full min-w-[700px]">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-600">#</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-600">Name</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-600">Duration</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-600">Fee</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-600">Difficulty</th>
+                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase text-gray-600">Status</th>
+                        <th class="px-4 py-3 text-right text-xs font-semibold uppercase text-gray-600">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="course-results" class="divide-y divide-gray-200">
+                @forelse ($courses as $course)
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 text-sm text-gray-700">{{ $course->id }}</td>
+                        <td class="px-4 py-3 text-sm font-medium whitespace-nowrap text-gray-900">{{ $course->name }}</td>
+                        <td class="px-4 py-3 text-sm whitespace-nowrap text-gray-700">{{ $course->duration }} wks</td>
+                        <td class="px-4 py-3 text-sm whitespace-nowrap text-gray-700">{{ number_format($course->fee, 2) }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">{{ $course->difficulty }}</td>
+                        <td class="px-4 py-3">
+                            <span class="rounded-full px-2.5 py-1 text-xs font-medium {{ $course->is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700' }}">
+                                {{ $course->is_active ? 'Active' : 'Inactive' }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
+                            <a href="{{ route('courses.show', $course) }}"
+                               class="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100">View</a>
+                            @can('manage-course', $course)
+                                <a href="{{ route('courses.edit', $course) }}"
+                                   class="ml-1 rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">Edit</a>
+                                <form action="{{ route('courses.destroy', $course) }}" method="POST" class="ml-1 inline"
+                                      onsubmit="return confirm('Delete this course?');">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button class="cursor-pointer rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700">Delete</button>
+                                </form>
+                            @endcan
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="px-4 py-8 text-center text-sm text-gray-500">No courses found.</td></tr>
+                @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 
-    <div id="course-pagination">
+    <div id="course-pagination" class="mt-4">
         {{ $courses->links() }}
     </div>
 @endsection
@@ -73,6 +87,7 @@
 
         function createCourseCell(row, value) {
             const cell = document.createElement('td');
+            cell.className = 'px-4 py-3 text-sm whitespace-nowrap text-gray-700';
             cell.textContent = value ?? '';
             row.append(cell);
 
@@ -81,6 +96,7 @@
 
         function buildTableRow(course) {
             const row = document.createElement('tr');
+            row.className = 'hover:bg-gray-50';
             const resourceUrl = `${courseResourceUrl}/${encodeURIComponent(course.id)}`;
 
             createCourseCell(row, course.id);
@@ -90,30 +106,31 @@
             createCourseCell(row, course.difficulty);
 
             const statusCell = document.createElement('td');
+            statusCell.className = 'px-4 py-3';
             const statusBadge = document.createElement('span');
-            statusBadge.className = `badge ${course.is_active ? 'bg-success' : 'bg-secondary'}`;
+            statusBadge.className = `rounded-full px-2.5 py-1 text-xs font-medium ${course.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`;
             statusBadge.textContent = course.is_active ? 'Active' : 'Inactive';
             statusCell.append(statusBadge);
             row.append(statusCell);
 
             const actionsCell = document.createElement('td');
-            actionsCell.className = 'text-end';
+            actionsCell.className = 'px-4 py-3 text-right whitespace-nowrap';
             const viewLink = document.createElement('a');
             viewLink.href = resourceUrl;
-            viewLink.className = 'btn btn-sm btn-info';
+            viewLink.className = 'rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-100';
             viewLink.textContent = 'View';
             actionsCell.append(viewLink);
 
             const editLink = document.createElement('a');
             editLink.href = `${resourceUrl}/edit`;
-            editLink.className = 'btn btn-sm btn-warning ms-1';
+            editLink.className = 'ml-1 rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700';
             editLink.textContent = 'Edit';
             actionsCell.append(editLink);
 
             const deleteForm = document.createElement('form');
             deleteForm.action = resourceUrl;
             deleteForm.method = 'POST';
-            deleteForm.className = 'd-inline ms-1';
+            deleteForm.className = 'ml-1 inline';
             deleteForm.addEventListener('submit', event => {
                 if (!confirm('Delete this course?')) {
                     event.preventDefault();
@@ -132,7 +149,7 @@
 
             const deleteButton = document.createElement('button');
             deleteButton.type = 'submit';
-            deleteButton.className = 'btn btn-sm btn-danger';
+            deleteButton.className = 'cursor-pointer rounded-md bg-red-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-700';
             deleteButton.textContent = 'Delete';
 
             deleteForm.append(csrfInput, methodInput, deleteButton);
@@ -146,7 +163,7 @@
             const row = document.createElement('tr');
             const cell = document.createElement('td');
             cell.colSpan = 7;
-            cell.className = 'text-center text-muted';
+            cell.className = 'px-4 py-8 text-center text-sm text-gray-500';
             cell.textContent = message;
             row.append(cell);
 
